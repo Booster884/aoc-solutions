@@ -3,12 +3,10 @@ import Data.Map qualified as M
 import Data.List (sortOn)
 
 occur :: [Int] -> Map Int Int
-occur = foldr (M.alter inc) M.empty
-  where inc Nothing = Just 1
-        inc (Just n) = Just $ n + 1
+occur = foldr (M.alter (Just . maybe 0 succ)) M.empty
 
 main = do
-  -- numbers <- occur . map read . lines <$> readFile "test"
-  numbers <- occur . map read . lines <$> readFile "input"
-  print $ foldr1 (*) $ map fst $ take 3 $ sortOn (negate . snd) $ M.toList numbers
-  print $ foldr1 (*) $ map fst $ take 3 $ sortOn snd $ M.toList numbers
+  -- numbers <- M.toList occur . map read . lines <$> readFile "test"
+  numbers <- M.toList . occur . map read . lines <$> readFile "input"
+  print $ product $ map fst $ take 3 $ sortOn (negate . snd) $ numbers
+  print $ product $ map fst $ take 3 $ sortOn snd $ numbers
